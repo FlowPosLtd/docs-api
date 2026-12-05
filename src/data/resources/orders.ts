@@ -409,8 +409,8 @@ export const orderResources: Resource[] = [
           {
             name: "location_id",
             type: "integer",
-            required: false,
-            description: "Location ID to associate with this order.",
+            required: true,
+            description: "ID of the location this order belongs to. Required: the order shows on that location's tills and its stock is taken there.",
             example: "172",
           },
           {
@@ -835,7 +835,7 @@ export const orderResources: Resource[] = [
         path: "/orders/{id}/pay",
         title: "Pay for an order",
         description:
-          "Settles the order's outstanding total with the chosen payment method. Cash is settled immediately; online, SDK and terminal payments open a payment that the returned `payment.url` or `client_pay_data` completes.",
+          "Opens a payment for the order's outstanding total with the chosen payment method. The returned `payment.url` (online) or `client_pay_data` (SDK) completes it, or the terminal reader takes it. Cash can't be taken here: take cash on a till.",
         pathParams: [
           {
             name: "id",
@@ -850,8 +850,8 @@ export const orderResources: Resource[] = [
             name: "payment_method_type",
             type: "string",
             required: true,
-            description: "How the order is paid.",
-            enum: ["cash", "online", "sdk", "terminal_reader"],
+            description: "How the order is paid. `cash` is refused with a 422: \"Cash payments cannot be taken here. Take cash on a till.\"",
+            enum: ["online", "sdk", "terminal_reader"],
             example: "online",
           },
           {
@@ -956,7 +956,7 @@ export const orderResources: Resource[] = [
                   currency: "GBP",
                   type: "regular",
                   source: "order",
-                  payment_method_type: "cash",
+                  payment_method_type: "online",
                   paid_at: null,
                   authorised_at: null,
                   capture_before: null,
@@ -1120,7 +1120,7 @@ export const orderResources: Resource[] = [
             type: "number",
             required: false,
             nullable: true,
-            description: "Discount taken off the order total. At least 0.",
+            description: "Discount taken off the order total. From 0 to 999,999.99.",
           },
           {
             name: "items",

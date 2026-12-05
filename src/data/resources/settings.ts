@@ -2,6 +2,99 @@ import type { Resource } from "../../types";
 
 export const settingsResources: Resource[] = [
   {
+    id: "tenant-features",
+    name: "Features",
+    description:
+      "Which FlowPOS products your business has switched on. Use it to decide what to show, e.g. hide the online store menu when `online_store` is `false`.",
+    objectName: "features",
+    attributes: [
+      { name: "terminal_reader", type: "boolean", required: false, description: "Take card payments on terminal readers. New businesses start with `true`." },
+      { name: "payment_links", type: "boolean", required: false, description: "Send payment links. New businesses start with `true`." },
+      { name: "subscriptions", type: "boolean", required: false, description: "Bill customers on a schedule. New businesses start with `true`." },
+      { name: "online_store", type: "boolean", required: false, description: "Run an online store. New businesses start with `false`." },
+      { name: "point_of_sale", type: "boolean", required: false, description: "Use the FlowPOS till (ePOS). New businesses start with `false`." },
+    ],
+    endpoints: [
+      {
+        id: "get-tenant-features",
+        method: "GET",
+        path: "/tenant/features",
+        title: "Retrieve features",
+        description: "Returns the products switched on for your business. A business with no saved features gets the defaults the first time this is called.",
+        response: {
+          data: {
+            features: {
+              terminal_reader: true,
+              payment_links: true,
+              subscriptions: true,
+              online_store: false,
+              point_of_sale: false,
+            },
+          },
+          status: true,
+        },
+        responseDescription: "Returns the `features` object.",
+      },
+      {
+        id: "update-tenant-features",
+        method: "PUT",
+        path: "/tenant/features",
+        title: "Update features",
+        description: "Switches products on or off. Send only the ones you want to change.",
+        bodyParams: [
+          {
+            name: "terminal_reader",
+            type: "boolean",
+            required: false,
+            description: "Take card payments on terminal readers. Leave out to keep the current value.",
+            example: "true",
+          },
+          {
+            name: "payment_links",
+            type: "boolean",
+            required: false,
+            description: "Send payment links. Leave out to keep the current value.",
+            example: "true",
+          },
+          {
+            name: "subscriptions",
+            type: "boolean",
+            required: false,
+            description: "Bill customers on a schedule. Leave out to keep the current value.",
+            example: "true",
+          },
+          {
+            name: "online_store",
+            type: "boolean",
+            required: false,
+            description: "Run an online store. Leave out to keep the current value.",
+            example: "false",
+          },
+          {
+            name: "point_of_sale",
+            type: "boolean",
+            required: false,
+            description: "Use the FlowPOS till (ePOS). Leave out to keep the current value.",
+            example: "false",
+          },
+        ],
+        response: {
+          data: {
+            features: {
+              terminal_reader: true,
+              payment_links: true,
+              subscriptions: true,
+              online_store: true,
+              point_of_sale: false,
+            },
+          },
+          status: true,
+        },
+        responseDescription: "Returns the updated `features` object.",
+      },
+    ],
+  },
+  {
     id: "domains",
     name: "Domains",
     description:
