@@ -7,7 +7,7 @@ export const resourceGroups = [
   { label: "Payments", ids: ["payments", "payment-links", "subscriptions", "disputes"] },
   { label: "Payouts & Account", ids: ["payouts", "payment-account", "payment-settings"] },
   { label: "Reports", ids: ["analytics"] },
-  { label: "Business Setup", ids: ["locations", "terminal-readers", "employees"] },
+  { label: "Business Setup", ids: ["locations", "terminal-readers", "employees", "tenant-features"] },
   { label: "Online Store", ids: ["online-store", "domains"] },
   { label: "Developer", ids: ["api-keys", "webhooks", "webhook-events"] },
 ];

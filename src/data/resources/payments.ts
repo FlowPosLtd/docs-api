@@ -13,7 +13,7 @@ export const paymentResources: Resource[] = [
       { name: "amount", type: "number", required: false, description: "Total amount charged. e.g. `42.50` = £42.50." },
       { name: "status", type: "string", required: false, description: "Current lifecycle status of the payment.", enum: ["pending", "authorised", "paid", "partially_refunded", "refunded", "released", "failed"] },
       { name: "type", type: "string", required: false, description: "`regular` payments are charged immediately. `pre_auth` payments authorise and hold funds so you can capture or release them later. `transfer` payments move funds by transfer and cannot be refunded.", enum: ["regular", "pre_auth", "transfer"] },
-      { name: "currency", type: "string", required: false, description: "Currency code, e.g. `GBP` for British pounds." },
+      { name: "currency", type: "string", required: false, description: "Currency code: `GBP` (British pounds), `USD` (US dollars) or `EUR` (euros)." },
       { name: "description", type: "string", required: false, nullable: true, description: "Free-text description attached to the payment." },
       { name: "customer_name", type: "string", required: false, nullable: true, description: "Name of the customer, if provided." },
       { name: "customer_email", type: "string", required: false, nullable: true, description: "Customer email address used for receipts." },
@@ -294,8 +294,17 @@ export const paymentResources: Resource[] = [
             name: "amount",
             type: "number",
             required: true,
-            description: "Amount. e.g. `42.50` = £42.50.",
+            description: "Amount, up to 2 decimals and at most 999,999.99. e.g. `42.50` = £42.50. The smallest amount depends on the currency: 0.35 in `GBP`, 0.50 in `USD` and `EUR`. Your payment provider's own minimum is also checked.",
             example: "42.50",
+          },
+          {
+            name: "currency",
+            type: "string",
+            required: false,
+            description: "Currency to charge in. Lower case and spaces are accepted (`eur` becomes `EUR`). Defaults to `GBP`.",
+            enum: ["GBP", "USD", "EUR"],
+            default: "GBP",
+            example: "EUR",
           },
           {
             name: "description",
@@ -611,7 +620,7 @@ export const paymentResources: Resource[] = [
         path: "/payments/{id}/pay",
         title: "Pay a payment",
         description:
-          "Starts collecting a pending or failed payment on a device: `sdk` for a payment your app completes with the returned `client_pay_data`, or `terminal_reader` to push it to a card reader. Payments below the payment provider's minimum are refused.",
+          "Starts collecting a pending or failed payment on a device: `sdk` for a payment your app completes with the returned `client_pay_data`, or `terminal_reader` to push it to a card reader. Payments below the payment provider's minimum for the payment's currency are refused (e.g. Stripe: 0.35 in GBP, 0.50 in USD and EUR).",
         pathParams: [
           {
             name: "id",
